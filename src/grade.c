@@ -30,8 +30,19 @@ double average(int sum, int n)
 /* ===== Level 2:分支 ===== */
 char grade_letter(int score)
 {
-    /* TODO: 用 if / else if 判斷等第 */
-    return '?';
+    if (score >= 90 && score <= 100) {
+        return 'A';
+    } else if (score >= 80 && score <= 89) {
+        return 'B';
+    } else if (score >= 70 && score <= 79) {
+        return 'C';
+    } else if (score >= 60 && score <= 69) {
+        return 'D';
+    } else if (score >= 0 && score <= 59) {
+        return 'F';
+    } else {
+        return '?';
+    }
 }
 
 /* ===== Level 3:陣列 + 傳址 ===== */
