@@ -98,6 +98,45 @@
 
 ---
 
+## 紀錄 6
+- **關卡**:B1 curve
+- **我的 Prompt**:
+  ```
+  請使用標準 C 完成 int curve(int score)，依 sqrt(score) * 10 計算調整分數，
+  使用 math.h 的 sqrt()，最後回傳 int。請處理負數並說明設計。
+  請逐行說明 sqrt() 的 double 回傳型別、int 與 double、(int) 轉型和小數如何處理，
+  提供完整 main() 測試程式，並說明 GCC 如何連結數學函式庫。
+  ```
+- **AI 給的程式有沒有直接能用?** 能
+- **我修改了什麼?** 我沒有再修改 AI 提供的函式；負分時回傳 -1 作為無效輸入標記，非負分則轉成 double 計算平方根，乘以 10 後轉回 int。也在 Makefile 的主程式連結命令加上 `-lm`。
+- **我用自己的話解釋這段程式**: `#include <math.h>` 提供 `sqrt()` 的宣告。負數沒有實數平方根，所以函式以 -1 表示輸入無效。`sqrt()` 接收並回傳 double；`(double)score` 明確將整數轉成浮點數，讓平方根運算保留小數。計算結果乘以 `10.0` 後，`(int)` 將 double 轉成 int，會直接捨去小數部分而不是四捨五入，例如 50 分得到約 70.71，回傳 70。編譯時要把 `-lm` 放在來源檔或物件檔之後，例如 `gcc -std=c99 -Wall -Isrc -o test_curve test_curve.c src/grade.c -lm`。
+
+  以下是完整的測試程式：
+
+  ```c
+  #include <stdio.h>
+  #include "grade.h"
+
+  int main(void)
+  {
+      int scores[] = {0, 25, 36, 64, 81, 100, 50, -1};
+      int expected[] = {0, 50, 60, 80, 90, 100, 70, -1};
+      int i;
+
+      for (i = 0; i < 8; i++) {
+          int result = curve(scores[i]);
+          printf("curve(%d) = %d\n", scores[i], result);
+          if (result != expected[i]) {
+              return 1;
+          }
+      }
+
+      return 0;
+  }
+  ```
+
+---
+
 ## 反思題(全部完成後回答)
 1. `average()` 裡如果寫 `sum / n`,`average(7, 2)` 會得到多少?為什麼?
    答：會得到 `3`。`sum` 和 `n` 都是整數，整數除法會捨去小數部分。

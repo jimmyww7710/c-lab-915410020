@@ -3,6 +3,7 @@
  * 每個函式目前都是「假的」回傳值,所以程式能編譯,但測試會失敗。
  * 一次完成一個 Level,執行 make test 看看過了幾關,再 commit + push。
  */
+#include <math.h>
 #include "grade.h"
 
 /* ===== Level 1:運算 + 迴圈 ===== */
@@ -113,4 +114,14 @@ void bubble_sort(int a[], int n)
             }
         }
     }
+}
+
+/* ===== B1:開根號乘以十 ===== */
+int curve(int score)
+{
+    if (score < 0) {
+        return -1;
+    }
+
+    return (int)(sqrt((double)score) * 10.0);
 }
