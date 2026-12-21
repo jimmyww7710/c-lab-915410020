@@ -31,4 +31,7 @@ void bubble_sort(int a[], int n);
 /* B1 開根號乘以十的分數調整 */
 int curve(int score);
 
+/* B5 泡沫排序並透過指標回傳交換次數 */
+void bubble_sort_count(int a[], int n, int *swaps);
+
 #endif

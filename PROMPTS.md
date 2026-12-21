@@ -137,6 +137,80 @@
 
 ---
 
+## 紀錄 7
+- **關卡**:B5 bubble_sort_count
+- **我的 Prompt**:
+  ```
+  請使用標準 C 完成 void bubble_sort_count(int a[], int n, int *swaps)，用兩層 for 迴圈
+  以 Bubble Sort 由小到大排序；a[j] > a[j + 1] 時交換並將次數加 1。
+  用 *swaps 回傳次數，函式回傳型別維持 void；n <= 0 時不可存取陣列，
+  並且無交換時要回傳 0 次。請逐行解釋、說明傳值和傳址、&swap_count、
+  *swaps = 0、(*swaps)++，連結 Level 3 min_max 的指標用法，並提供完整 main() 測試程式。
+  ```
+- **AI 給的程式有沒有直接能用?** 能
+- **我修改了什麼?** 我沒有再修改 AI 提供的程式；先將 `*swaps` 設為 0，再處理 n <= 0，否則執行泡沫排序。每次呼叫 `swap()` 後用 `(*swaps)++` 累加。
+- **我用自己的話解釋這段程式**: `int *swaps` 是指向呼叫端整數的指標。呼叫 `bubble_sort_count(a, n, &swap_count)` 時，`&swap_count` 取得變數的位址，函式因此能把統計結果寫回去。`*swaps = 0` 透過位址將呼叫端計數器初始化為 0；`(*swaps)++` 取得該整數並加 1，括號確保遞增的是所指向的數值。C 的參數仍是傳值，函式收到的是位址的複本，但透過複製的位址解參考仍能修改原變數。這和 L3 `min_max()` 用兩個指標將最小、最大值寫回呼叫端是相同的傳址概念。當 n <= 0 時先將計數設為 0 再返回，不會讀取陣列。
+
+  以下是完整的測試程式：
+
+  ```c
+  #include <stddef.h>
+  #include <stdio.h>
+  #include "grade.h"
+
+  static int check_case(int a[], int n, const int expected[],
+                        int expected_swaps)
+  {
+      int swap_count = -1;
+      int i;
+
+      bubble_sort_count(a, n, &swap_count);
+      if (swap_count != expected_swaps) {
+          return 0;
+      }
+      for (i = 0; i < n; i++) {
+          if (a[i] != expected[i]) {
+              return 0;
+          }
+      }
+      return 1;
+  }
+
+  int main(void)
+  {
+      int example[] = {5, 3, 8, 2};
+      const int example_sorted[] = {2, 3, 5, 8};
+      int sorted[] = {1, 2, 3};
+      const int sorted_expected[] = {1, 2, 3};
+      int reversed[] = {3, 2, 1};
+      const int reversed_expected[] = {1, 2, 3};
+      int one[] = {10};
+      const int one_expected[] = {10};
+      int *empty = NULL;
+      int swap_count = -1;
+
+      if (!check_case(example, 4, example_sorted, 4) ||
+          !check_case(sorted, 3, sorted_expected, 0) ||
+          !check_case(reversed, 3, reversed_expected, 3) ||
+          !check_case(one, 1, one_expected, 0)) {
+          return 1;
+      }
+      bubble_sort_count(empty, 0, &swap_count);
+      if (swap_count != 0) {
+          return 1;
+      }
+      bubble_sort_count(empty, -1, &swap_count);
+      if (swap_count != 0) {
+          return 1;
+      }
+
+      puts("All bubble_sort_count tests passed.");
+      return 0;
+  }
+  ```
+
+---
+
 ## 反思題(全部完成後回答)
 1. `average()` 裡如果寫 `sum / n`,`average(7, 2)` 會得到多少?為什麼?
    答：會得到 `3`。`sum` 和 `n` 都是整數，整數除法會捨去小數部分。
