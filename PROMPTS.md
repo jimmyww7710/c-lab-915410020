@@ -211,6 +211,81 @@
 
 ---
 
+## 紀錄 8
+- **關卡**:B7 bubble_sort_optimized
+- **我的 Prompt**:
+  ```
+  請使用標準 C 完成 void bubble_sort_optimized(int a[], int n,
+  int *swaps, int *rounds)，以 swapped 旗標實作遞增泡沫排序。
+  每輪開始將 swapped 歸零；發生交換時呼叫 swap()、累加 swaps 並設定旗標；
+  每輪結束累加 rounds，若沒有交換就 break。n <= 0 不可讀取陣列，計數器都要初始化。
+  請解釋程式、旗標、break、計數器與 B5 效能差異，逐輪示範比較，並提供完整 main() 測試程式。
+  ```
+- **AI 給的程式有沒有直接能用?** 能
+- **我修改了什麼?** 我沒有再修改 AI 提供的程式；函式開始先將交換次數和輪數設為 0，n <= 0 時直接返回。每輪重新設定 `swapped`，完成內層比較後增加輪數，若整輪沒有交換便 `break`。
+- **我用自己的話解釋這段程式**: `swapped` 表示目前這一輪有沒有交換；每輪開始設為 0，避免上一輪的結果影響本輪。如果交換，就呼叫 `swap()`、增加 `(*swaps)`，並將旗標設為 1。內層迴圈完成後增加 `(*rounds)`；若旗標仍為 0，代表所有相鄰元素都符合遞增順序，所以用 `break` 結束外層排序。交換次數是實際交換的總量，輪數是外層實際完成的趟數，兩者代表不同事情。B5 在 n > 1 時固定跑 n - 1 輪；B7 在已排序陣列上只跑一輪，因此最佳情況由 O(n²) 降為 O(n)，最壞情況仍是 O(n²)。例如 `{1,3,2,4,5}` 第一輪比較相鄰值，只交換 3 和 2，變成 `{1,2,3,4,5}`，交換數為 1；第二輪沒有交換，輪數加到 2 後提早結束。已排序 `{1,2,3,4,5}` 的 B5/B7 交換數皆為 0，但 B5 跑 4 輪、B7 只跑 1 輪；反向 `{5,4,3,2,1}` 兩者都需 4 輪及 10 次交換。
+
+  以下程式以同一組輸入分別測試 B5 和 B7，並檢查排序結果與計數：
+
+  ```c
+  #include <stdio.h>
+  #include "grade.h"
+
+  static int check_case(const char *name, const int input[], int n,
+                        int expected_swaps, int expected_rounds)
+  {
+      int basic[MAX_N], optimized[MAX_N];
+      int basic_swaps = -1, optimized_swaps = -1, rounds = -1;
+      int i;
+
+      for (i = 0; i < n; i++) {
+          basic[i] = input[i];
+          optimized[i] = input[i];
+      }
+      bubble_sort_count(basic, n, &basic_swaps);
+      bubble_sort_optimized(optimized, n, &optimized_swaps, &rounds);
+
+      if (basic_swaps != expected_swaps ||
+          optimized_swaps != expected_swaps ||
+          rounds != expected_rounds) {
+          return 0;
+      }
+      for (i = 0; i < n; i++) {
+          if (basic[i] != optimized[i] ||
+              (i > 0 && optimized[i - 1] > optimized[i])) {
+              return 0;
+          }
+      }
+
+      printf("%s: B5 swaps=%d rounds=%d; B7 swaps=%d rounds=%d\n",
+             name, basic_swaps, n > 1 ? n - 1 : 0,
+             optimized_swaps, rounds);
+      return 1;
+  }
+
+  int main(void)
+  {
+      const int sorted[] = {1, 2, 3, 4, 5};
+      const int reversed[] = {5, 4, 3, 2, 1};
+      const int partial[] = {1, 3, 2, 4, 5};
+      const int one[] = {10};
+      const int *empty = NULL;
+
+      if (!check_case("sorted", sorted, 5, 0, 1) ||
+          !check_case("reversed", reversed, 5, 10, 4) ||
+          !check_case("partial", partial, 5, 1, 2) ||
+          !check_case("one element", one, 1, 0, 0) ||
+          !check_case("empty", empty, 0, 0, 0) ||
+          !check_case("negative n", empty, -1, 0, 0)) {
+          return 1;
+      }
+
+      return 0;
+  }
+  ```
+
+---
+
 ## 反思題(全部完成後回答)
 1. `average()` 裡如果寫 `sum / n`,`average(7, 2)` 會得到多少?為什麼?
    答：會得到 `3`。`sum` 和 `n` 都是整數，整數除法會捨去小數部分。

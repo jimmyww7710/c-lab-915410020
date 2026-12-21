@@ -34,4 +34,7 @@ int curve(int score);
 /* B5 泡沫排序並透過指標回傳交換次數 */
 void bubble_sort_count(int a[], int n, int *swaps);
 
+/* B7 提早結束的泡沫排序，回傳交換次數與實際輪數 */
+void bubble_sort_optimized(int a[], int n, int *swaps, int *rounds);
+
 #endif

@@ -145,3 +145,32 @@ void bubble_sort_count(int a[], int n, int *swaps)
         }
     }
 }
+
+/* ===== B7:提早結束的泡沫排序 ===== */
+void bubble_sort_optimized(int a[], int n, int *swaps, int *rounds)
+{
+    int i, j;
+    int swapped;
+
+    *swaps = 0;
+    *rounds = 0;
+    if (n <= 0) {
+        return;
+    }
+
+    for (i = 0; i < n - 1; i++) {
+        swapped = 0;
+        for (j = 0; j < n - 1 - i; j++) {
+            if (a[j] > a[j + 1]) {
+                swap(&a[j], &a[j + 1]);
+                (*swaps)++;
+                swapped = 1;
+            }
+        }
+
+        (*rounds)++;
+        if (swapped == 0) {
+            break;
+        }
+    }
+}
